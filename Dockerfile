@@ -30,12 +30,14 @@ ARG IN_NGINX_PCRE2_VERSION=pcre2-10.49
 ARG IN_NGXMOD_GRAPHITE_VERSION=master # v4.3
 ARG IN_NGXMOD_HEADMR_VERSION=master
 # ARG IN_NGXMOD_VTS_VERSION=0.2.2
+ARG IN_NGXMOD_GEOIP2_VERSION=master
 
 ENV NGINX_VERSION=$IN_NGINX_VERSION
 ENV NGINX_PCRE2_VERSION=$IN_NGINX_PCRE2_VERSION
 ENV NGXMOD_GRAPHITE_VERSION=$IN_NGXMOD_GRAPHITE_VERSION
 ENV NGXMOD_HEADMR_VERSION=$IN_NGXMOD_HEADMR_VERSION
 # ENV NGXMOD_VTS_VERSION=$IN_NGXMOD_VTS_VERSION
+ENV NGXMOD_GEOIP2_VERSION=$IN_NGXMOD_GEOIP2_VERSION
 
 # hadolint/hadolint - DL4006
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
@@ -52,7 +54,8 @@ ADD ./cve ./cve
 RUN curl -f -sS -L https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz | tar zxC . \
 	&& curl -f -sS -L https://github.com/PCRE2Project/pcre2/releases/download/${NGINX_PCRE2_VERSION}/${NGINX_PCRE2_VERSION}.tar.gz | tar zxC . \
 	&& curl -f -sS -L https://github.com/mailru/graphite-nginx-module/archive/${NGXMOD_GRAPHITE_VERSION}.tar.gz | tar zxC . \
-	&& curl -f -sS -L https://github.com/openresty/headers-more-nginx-module/archive/${NGXMOD_HEADMR_VERSION}.tar.gz | tar zxC .
+	&& curl -f -sS -L https://github.com/openresty/headers-more-nginx-module/archive/${NGXMOD_HEADMR_VERSION}.tar.gz | tar zxC . \
+	&& curl -f -sS -L https://github.com/leev/ngx_http_geoip2_module/archive/${NGXMOD_GEOIP2_VERSION}.tar.gz | tar zxC .
 	# && curl -f -sS -L https://github.com/vozlt/nginx-module-vts/archive/v${NGXMOD_VTS_VERSION}.tar.gz | tar zxC .
 
 # get path for nginx 1.25.1 from Cloudflare (Dynamic TLS records patch CloudFlare support)
@@ -116,6 +119,7 @@ RUN patch --verbose -b -p1 < ../graphite-nginx-module-${NGXMOD_GRAPHITE_VERSION}
 	--with-stream_realip_module \
 	--add-module=../graphite-nginx-module-${NGXMOD_GRAPHITE_VERSION} \
 	--add-module=../headers-more-nginx-module-${NGXMOD_HEADMR_VERSION} \
+	--add-dynamic-module=../ngx_http_geoip2_module-${NGXMOD_HEADMR_VERSION} \
 	--with-ld-opt='-L../boringssl/.openssl/lib -Wl,-E -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -Wl,-as-needed -pie' \
 	--with-cc-opt='-I../boringssl/include -O3 -g -pipe -Wno-error -Wp,-D_FORTIFY_SOURCE=2 -fexceptions -fstack-protector-strong --param=ssp-buffer-size=4 -grecord-gcc-switches -m64 -mtune=generic'
 	# Disabled temporary modules
