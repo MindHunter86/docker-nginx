@@ -7,8 +7,7 @@ LABEL maintainer="mindhunter86 <mindhunter86@vkom.cc>"
 # hadolint/hadolint - DL4006
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
-RUN apk add --no-cache git curl gnupg build-base cmake linux-headers perl libunwind-dev go libstdc++ \
-	libmaxminddb libmaxminddb-dev libmaxminddb-static
+RUN apk add --no-cache git curl gnupg build-base cmake linux-headers perl libunwind-dev go libstdc++
 
 WORKDIR /usr/src/boringssl
 RUN git clone https://boringssl.googlesource.com/boringssl . \
@@ -45,7 +44,8 @@ SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 # install build dependencies
 RUN apk add --no-cache build-base curl git gnupg linux-headers \
-		libc-dev pcre-dev zlib-dev libxslt-dev gd-dev geoip-dev linux-pam-dev
+		libc-dev pcre-dev zlib-dev libxslt-dev gd-dev geoip-dev linux-pam-dev \
+		libmaxminddb libmaxminddb-dev libmaxminddb-static
 
 WORKDIR /usr/src/nginx
 COPY --from=sslbuilder /usr/src/boringssl ./boringssl
