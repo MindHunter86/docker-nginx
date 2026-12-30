@@ -8,7 +8,7 @@ LABEL maintainer="mindhunter86 <mindhunter86@vkom.cc>"
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 RUN apk add --no-cache git curl gnupg build-base cmake linux-headers perl libunwind-dev go libstdc++ \
-	libmaxminddb libmaxminddb-dev
+	libmaxminddb libmaxminddb-dev libmaxminddb-static
 
 WORKDIR /usr/src/boringssl
 RUN git clone https://boringssl.googlesource.com/boringssl . \
